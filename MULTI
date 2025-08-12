@@ -1,0 +1,641 @@
+\`\`\`tsx
+import "./globals.css"
+import "@/styles/saarthi.css"
+import "leaflet/dist/leaflet.css"
+import type { ReactNode } from "react"
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  )
+}
+\`\`\`
+
+\`\`\`tsx
+"use client"
+import Link from "next/link"
+import { useState } from "react"
+
+export function Header() {
+  const [open, setOpen] = useState(false)
+
+  function toggleSidebar() {
+    setOpen((v) => {
+      const next = !v
+      if (typeof document !== "undefined") {
+        document.body.classList.toggle("sidebar-open", next)
+      }
+      return next
+    })
+  }
+
+  return (
+    <header className="topbar">
+      <div className="topbar-left">
+        {/* Mobile hamburger (hidden on desktop) */}
+        <button
+          className={`hamburger ${open ? "is-open" : ""}`}
+          aria-label="Toggle navigation"
+          aria-expanded={open}
+          aria-controls="primary-sidebar"
+          onClick={toggleSidebar}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
+        <Link href="/community" className="topbar-title" aria-label="Go to forum home">
+          Saarthi Community
+        </Link>
+      </div>
+
+      <div className="topbar-center" role="search">
+        <input
+          className="search"
+          placeholder="Search topics and discussions"
+          aria-label="Search topics and discussions"
+        />
+      </div>
+
+      <div className="topbar-right">
+        <Link className="btn-secondary small" href="/accessibility">
+          Accessibility
+        </Link>
+        <img className="avatar" src="/diverse-user-avatars.png" alt="" />
+      </div>
+    </header>
+  )
+}
+\`\`\`
+
+\`\`\`tsx
+"use client"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+type NavItem = { href: string; label: string; icon?: string }
+type Section = { label: string; items: NavItem[] }
+
+const SECTIONS: Section[] = [
+  {
+    label: "Main Forum",
+    items: [
+      { href: "/community", label: "Home / Overview", icon: "🏠" },
+      { href: "/browse", label: "Browse Forums", icon: "🧭" },
+      { href: "/create", label: "Create Discussion", icon: "➕" },
+      { href: "/join-forum", label: "Join a Forum", icon: "👥" },
+      { href: "/search", label: "Search Forums", icon: "🔎" },
+    ],
+  },
+  {
+    label: "Your Activity",
+    items: [
+      { href: "/my-forums", label: "My Forums", icon: "📌" },
+      { href: "/my-history", label: "My Posts & Replies", icon: "📝" },
+      { href: "/messages", label: "Messages", icon: "✉️" },
+      { href: "/notifications", label: "Notifications", icon: "🔔" },
+      { href: "/followed", label: "Followed Topics", icon: "⭐" },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { href: "/login", label: "Login / Sign Up", icon: "🔐" },
+      { href: "/profile", label: "Profile", icon: "👤" },
+      { href: "/settings", label: "Account Settings", icon: "⚙️" },
+      { href: "/accessibility", label: "Accessibility Settings", icon: "🛠️" },
+      { href: "/privacy", label: "Privacy & Safety", icon: "🛡️" },
+    ],
+  },
+  {
+    label: "Support",
+    items: [
+      { href: "/help", label: "Help / FAQs", icon: "❓" },
+      { href: "/guidelines", label: "Community Guidelines", icon: "📘" },
+      { href: "/report", label: "Report an Issue", icon: "🚩" },
+    ],
+  },
+  {
+    label: "More",
+    items: [
+      { href: "/resources", label: "Resources", icon: "📚" },
+      { href: "/finder", label: "Therapist & School Finder", icon: "🗺️" },
+      { href: "/career", label: "Career & Skill Hub", icon: "💼" },
+      { href: "/about", label: "About Us", icon: "ℹ️" },
+      { href: "/contact", label: "Contact", icon: "☎️" },
+      { href: "/join", label: "Join Us", icon: "📝" },
+    ],
+  },
+]
+
+export function Sidebar() {
+  const pathname = usePathname()
+
+  function closeMobile() {
+    if (typeof document !== "undefined") {
+      document.body.classList.remove("sidebar-open")
+    }
+  }
+
+  return (
+    <nav id="primary-sidebar" className="sidebar" aria-label="Primary">
+      {/* Mobile-only close button */}
+      <div className="sidebar-mobile-head">
+        <span className="brand">
+          <span className="logo-dot" aria-hidden="true" />
+          <span className="brand-name">Saarthi</span>
+        </span>
+        <button className="sidebar-close" aria-label="Close navigation" onClick={closeMobile}>
+          ✖
+        </button>
+      </div>
+
+      {SECTIONS.map((section) => (
+        <div key={section.label} className="nav-section">
+          <div className="nav-section-label">{section.label}</div>
+          <ul className="nav-list">
+            {section.items.map((item) => {
+              const active = pathname === item.href
+              return (
+                <li key={item.href} onClick={closeMobile}>
+                  <Link className={`nav-link ${active ? "active" : ""}`} href={item.href}>
+                    <span aria-hidden="true">{item.icon}</span>
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  )
+}
+\`\`\`
+
+\`\`\`css
+/* --- Responsive enhancements --- */
+
+/* Mobile utility visibility */
+.mobile-only { display: none; }
+.desktop-only { display: initial; }
+
+@media (max-width: 860px) {
+  .mobile-only { display: initial; }
+  .desktop-only { display: none; }
+
+  /* Topbar stacks and search goes full width */
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .topbar-left,
+  .topbar-right { flex: 0 0 auto; }
+  .topbar-center {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .search {
+    max-width: none;
+    width: 100%;
+  }
+
+  /* Hamburger icon */
+  .hamburger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: 36px;
+    height: 36px;
+    margin-right: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fbff;
+    cursor: pointer;
+  }
+  .hamburger span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: #0b5cab;
+    margin: 0 auto;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .hamburger.is-open span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+  .hamburger.is-open span:nth-child(2) { opacity: 0; }
+  .hamburger.is-open span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
+
+  /* Off-canvas sidebar */
+  .sidebar {
+    position: fixed;
+    top: 66px; /* height of topbar approx */
+    left: 0;
+    bottom: 0;
+    width: min(86vw, 320px);
+    transform: translateX(-110%);
+    transition: transform .25s ease;
+    z-index: 20;
+    overflow: auto;
+  }
+  body.sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  /* Scrim using body pseudo-element */
+  body.sidebar-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 15;
+  }
+
+  /* Sidebar header on mobile */
+  .sidebar-mobile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sidebar-close {
+    border: 1px solid var(--border);
+    background: #f8fbff;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 480px) {
+  .avatar { display: none; } /* save space on tiny screens */
+  .btn-secondary.small { padding: 6px 8px; }
+  .page-title { font-size: 1.15rem; }
+  .card-title { font-size: 1rem; }
+  .post-title { font-size: 1rem; }
+  .fab { right: 14px; bottom: 14px; width: 52px; height: 52px; }
+}
+\`\`\`
+
+\`\`\`tsx
+"use client"
+
+import { useEffect, useState } from "react"
+import "@/styles/landing.css"
+
+export default function LandingPage() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    // FAQ dropdown logic
+    const qs = Array.from(document.querySelectorAll(".faq-question"))
+    const handlers: Array<() => void> = []
+    qs.forEach((q) => {
+      const handler = () => q.parentElement?.classList.toggle("open")
+      q.addEventListener("click", handler)
+      handlers.push(() => q.removeEventListener("click", handler))
+    })
+
+    // Fade-in on scroll
+    const fadeEls = document.querySelectorAll(".fade-in")
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("show")
+        })
+      },
+      { threshold: 0.2 },
+    )
+    fadeEls.forEach((el) => observer.observe(el))
+
+    return () => {
+      handlers.forEach((off) => off())
+      observer.disconnect()
+    }
+  }, [])
+
+  return (
+    <div>
+      <header className={`lp-header ${menuOpen ? "open" : ""}`}>
+        <h1 className="lp-brand">Saarthi</h1>
+        <button
+          className={`lp-menu-btn ${menuOpen ? "is-open" : ""}`}
+          aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <nav className={`lp-nav ${menuOpen ? "open" : ""}`}>
+          <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
+          <a href="#about" onClick={() => setMenuOpen(false)}>About Us</a>
+          <a href="#resources" onClick={() => setMenuOpen(false)}>Resources</a>
+          {/* Forum goes to community home/overview */}
+          <a href="/community" onClick={() => setMenuOpen(false)}>Forum</a>
+          <a href="#finder" onClick={() => setMenuOpen(false)}>Finder</a>
+          <a href="#hub" onClick={() => setMenuOpen(false)}>Hub</a>
+          <a href="#accessibility" onClick={() => setMenuOpen(false)}>Accessibility</a>
+          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          <a href="/join" onClick={() => setMenuOpen(false)}>Join Us</a>
+        </nav>
+      </header>
+
+      <section className="hero" id="home" aria-label="Saarthi Hero">
+        <h2>{"An Inclusive Digital Ecosystem"}</h2>
+        <p>{"Connecting and empowering individuals with special needs, their families, and the community."}</p>
+        <div className="buttons">
+          <a className="btn btn-primary" href="#about">
+            Learn More
+          </a>
+          <a className="btn btn-secondary" href="/join">
+            Join Us
+          </a>
+        </div>
+      </section>
+
+      <section id="about" className="about fade-in">
+        <h2>{"Our Philosophy"}</h2>
+        <p>
+          {
+            "Inclusion is not charity—it is equity. Every individual deserves access to tools and community that empower them to live fulfilling lives."
+          }
+        </p>
+      </section>
+
+      <section id="features" className="features fade-in">
+        <h2>{"What Sets Us Apart"}</h2>
+        <div className="features-grid">
+          <div className="feature-box">{"Age-Inclusive Design"}</div>
+          <div className="feature-box">{"Cross-Disability Focus"}</div>
+          <div className="feature-box">{"Local Resource Mapping"}</div>
+          <div className="feature-box">{"Accessible by Design"}</div>
+          <div className="feature-box">{"Community First"}</div>
+          <div className="feature-box">{"Multi-Language Support"}</div>
+        </div>
+      </section>
+
+      <section className="faq-section fade-in" id="resources">
+        <h2>{"Frequently Asked Questions"}</h2>
+
+        <div className="faq-item">
+          <div className="faq-question">
+            <span>{"What is Saarthi?"}</span>
+            <span className="faq-arrow">{"▸"}</span>
+          </div>
+          <div className="faq-answer">
+            {
+              "Saarthi is an inclusive digital ecosystem designed to empower individuals with special needs, their families, and communities by providing accessible resources and support."
+            }
+          </div>
+        </div>
+
+        <div className="faq-item">
+          <div className="faq-question">
+            <span>{"Who can join Saarthi?"}</span>
+            <span className="faq-arrow">{"▸"}</span>
+          </div>
+          <div className="faq-answer">
+            {
+              "Anyone—individuals, families, caregivers, professionals, volunteers, and organizations passionate about inclusion and accessibility can join Saarthi."
+            }
+          </div>
+        </div>
+
+        <div className="faq-item">
+          <div className="faq-question">
+            <span>{"Is Saarthi free to use?"}</span>
+            <span className="faq-arrow">{"▸"}</span>
+          </div>
+          <div className="faq-answer">
+            {
+              "Yes, Saarthi offers free access to its basic resources and community hub. Some specialized features or programs may require registration or nominal fees."
+            }
+          </div>
+        </div>
+
+        <div className="faq-item">
+          <div className="faq-question">
+            <span>{"What kind of resources can I find?"}</span>
+            <span className="faq-arrow">{"▸"}</span>
+          </div>
+          <div className="faq-answer">
+            {
+              "You can find age-inclusive resources, local support mapping, accessible guides, forums for community discussion, and much more tailored to cross-disability needs."
+            }
+          </div>
+        </div>
+
+        <div className="faq-item">
+          <div className="faq-question">
+            <span>{"How do I participate in the Forum?"}</span>
+            <span className="faq-arrow">{"▸"}</span>
+          </div>
+          <div className="faq-answer">
+            {"Use the “Forum” link in the header to go to the community discussion space."}
+          </div>
+        </div>
+
+        <div className="faq-item">
+          <div className="faq-question">
+            <span>{"How can Saarthi help my organization or school?"}</span>
+            <span className="faq-arrow">{"▸"}</span>
+          </div>
+          <div className="faq-answer">
+            {
+              "Saarthi supports organizations and educators with accessibility tools, multi-language resources, networking, and guidance for inclusion best practices."
+            }
+          </div>
+        </div>
+      </section>
+
+      <footer id="contact">
+        <p>{"© 2025 Saarthi | Contact: info@example.com"}</p>
+      </footer>
+    </div>
+  )
+}
+\`\`\`
+
+\`\`\`css
+/* --- Responsive landing nav --- */
+.lp-menu-btn {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .lp-menu-btn {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: 38px;
+    height: 38px;
+    margin-left: auto;
+    margin-right: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--faq-border);
+    background: #fff;
+    cursor: pointer;
+  }
+  .lp-menu-btn span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--primary-accent);
+    margin: 0 auto;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .lp-menu-btn.is-open span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+  .lp-menu-btn.is-open span:nth-child(2) { opacity: 0; }
+  .lp-menu-btn.is-open span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
+
+  .lp-header {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas: "brand menu ." "nav nav nav";
+    row-gap: 8px;
+  }
+  .lp-brand { grid-area: brand; }
+  .lp-menu-btn { grid-area: menu; justify-self: end; }
+
+  .lp-nav {
+    grid-area: nav;
+    display: none;
+    background: var(--header-bg);
+    border: 1px solid var(--faq-border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .lp-nav.open {
+    display: grid;
+    gap: 6px;
+  }
+  .lp-nav a {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  .hero h2 { font-size: clamp(1.8rem, 6vw, 2.6rem); }
+  .hero p { font-size: 1rem; }
+}
+\`\`\`
+\`\`\`css
+/* --- Responsive enhancements --- */
+
+/* Mobile utility visibility */
+.mobile-only { display: none; }
+.desktop-only { display: initial; }
+
+@media (max-width: 860px) {
+  .mobile-only { display: initial; }
+  .desktop-only { display: none; }
+
+  /* Topbar stacks and search goes full width */
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .topbar-left,
+  .topbar-right { flex: 0 0 auto; }
+  .topbar-center {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .search {
+    max-width: none;
+    width: 100%;
+  }
+
+  /* Hamburger icon */
+  .hamburger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: 36px;
+    height: 36px;
+    margin-right: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fbff;
+    cursor: pointer;
+  }
+  .hamburger span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: #0b5cab;
+    margin: 0 auto;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .hamburger.is-open span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+  .hamburger.is-open span:nth-child(2) { opacity: 0; }
+  .hamburger.is-open span:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
+
+  /* Off-canvas sidebar */
+  .sidebar {
+    position: fixed;
+    top: 66px; /* height of topbar approx */
+    left: 0;
+    bottom: 0;
+    width: min(86vw, 320px);
+    transform: translateX(-110%);
+    transition: transform .25s ease;
+    z-index: 20;
+    overflow: auto;
+  }
+  body.sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  /* Scrim using body pseudo-element */
+  body.sidebar-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 15;
+  }
+
+  /* Sidebar header on mobile */
+  .sidebar-mobile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .sidebar-close {
+    border: 1px solid var(--border);
+    background: #f8fbff;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 480px) {
+  .avatar { display: none; } /* save space on tiny screens */
+  .btn-secondary.small { padding: 6px 8px; }
+  .page-title { font-size: 1.15rem; }
+  .card-title { font-size: 1rem; }
+  .post-title { font-size: 1rem; }
+  .fab { right: 14px; bottom: 14px; width: 52px; height: 52px; }
+}
+\`\`\`
